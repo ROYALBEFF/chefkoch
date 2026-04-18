@@ -1,0 +1,15 @@
+[package]
+name = "chefkoch"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
+axum = "0.8.8"
+diesel = { version = "2.3.7", features = ["postgres", "r2d2", "time"] }
+dotenvy = "0.15.7"
+serde = { version = "1.0.228", features = ["derive"] }
+time = { version = "0.3.47", features = ["serde"] }
+tokio = { version = "1.51.0", features = ["macros", "rt-multi-thread"] }
+utoipa = "5.4.0"
+utoipa-axum = "0.2.0"
+utoipa-swagger-ui = { version = "9.0.2", features = ["axum"] }

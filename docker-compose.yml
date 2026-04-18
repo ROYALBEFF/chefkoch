@@ -1,0 +1,10 @@
+services:
+  chefkoch_postgres:
+    image: postgres:latest
+    environment:
+      - POSTGRES_USER=chef
+      - POSTGRES_PASSWORD=koch
+      - POSTGRES_PORT=5432
+      - POSTGRES_HOST=localhost
+    ports:
+      - 5555:5432

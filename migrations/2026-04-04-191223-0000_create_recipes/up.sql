@@ -1,0 +1,12 @@
+-- Your SQL goes here
+ALTER TABLE "users" ALTER COLUMN "registered_at" TYPE TIMESTAMPTZ;
+
+CREATE TABLE "recipes"(
+	"id" INT4 NOT NULL GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	"user_id" INT4 NOT NULL REFERENCES "users",
+	"title" VARCHAR NOT NULL,
+	"incredients" TEXT NOT NULL,
+	"description" TEXT NOT NULL,
+	"authored_at" TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
