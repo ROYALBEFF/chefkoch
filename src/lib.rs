@@ -1,3 +1,8 @@
+//! This is an example project!
+//!
+//! Chefkoch is allows you to manage a collection of recipes authored by different users.
+//!
+
 use diesel::prelude::*;
 use dotenvy::dotenv;
 use std::env;
