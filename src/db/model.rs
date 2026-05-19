@@ -4,6 +4,17 @@ use diesel::prelude::*;
 use serde::{Deserialize, Serialize};
 use time::OffsetDateTime;
 use std::fmt::Display;
+use regex::Regex;
+use thiserror::Error;
+use validator::{Validate, ValidationError};
+
+pub struct Email(pub String);
+
+#[derive(Error, Debug, Deserialize, Serialize)]
+pub enum UserError {
+    #[error("{mail} is not valid email!")]
+    InvalidEmail{mail: String}
+}
 
 /// The `User` struct corresponds to database entries in the `users` table.
 /// This struct cannot be used for insert queries. For this use the [`InsertUser`] struct.
@@ -23,15 +34,30 @@ pub struct User {
 }
 
 /// The `InsertUser` struct is used to insert new users into the `users` table.
-#[derive(Insertable, Deserialize, Serialize)]
+#[derive(Insertable, Deserialize, Serialize, Debug, utoipa::ToSchema)]
 #[diesel(table_name = super::schema::users)]
 #[diesel(check_for_backend(diesel::pg::Pg))]
-#[derive(utoipa::ToSchema)]
-#[derive(Debug)]
+#[derive(Validate)]
 pub struct InsertUser {
     pub name: String,
     pub password: String,
+    #[validate(custom(function = "validate_email"))]
     pub mail: String,
+}
+
+fn validate_email(mail: &String) -> Result<(), ValidationError> {
+    let mail_regex = Regex::new(r".*@.*").unwrap();
+    match mail_regex.is_match(mail.as_str()) {
+        true => {
+            Ok(())
+        },
+        false => {
+            // Using a formatted string here is not possible
+            // Formatting the string would give a borrow / view on the original String,
+            // whichs lifespan is too short for the ValidationError
+            Err(ValidationError::new("Invalid email"))
+        } 
+    }
 }
 
 impl Display for InsertUser {

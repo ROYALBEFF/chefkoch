@@ -11,6 +11,7 @@ use std::sync::Arc;
 use utoipa::openapi::OpenApi;
 use utoipa_axum::{router::OpenApiRouter, routes};
 use tracing;
+use axum_valid::Valid;
 
 #[utoipa::path(
     get, path = "/user/{user_id}",
@@ -42,7 +43,7 @@ async fn get_user(
     responses((status = OK))
 )]
 #[tracing::instrument(skip_all)]
-async fn add_user(State(state): State<Arc<AppState>>, Json(user): Json<InsertUser>) -> () {
+async fn add_user(State(state): State<Arc<AppState>>, Valid(Json(user)): Valid<Json<InsertUser>>) -> () {
     tracing::info!("Add user {}", user);
     let mut connection = state.connection_pool.lock().await.get().unwrap();
     let result: QueryResult<User> = (&user).insert_into(users_dsl::users).get_result(&mut connection);
